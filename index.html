@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Hickory Springs Farm | 3D Experience — Phoenixville, PA</title>
-  <meta name="description" content="Explore Hickory Springs Farm in 3D. Family-owned dog & cat kennel in Phoenixville, PA since 1962. Boarding, daycare, grooming & training on 16 acres.">
+  <meta name="description" content="Explore Hickory Springs Farm in 3D with animals. Family-owned dog & cat kennel in Phoenixville, PA since 1962. Boarding, daycare, grooming & training on 16 acres.">
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body { overflow: hidden; font-family: system-ui, -apple-system, sans-serif; background: #1a2a1a; color: #fff; }
@@ -37,7 +37,7 @@
       border: 1px solid rgba(163, 230, 53, 0.3);
       border-radius: 16px;
       padding: 20px 24px;
-      max-width: 480px;
+      max-width: 520px;
       display: none;
     }
     .info-panel.active { display: block; }
@@ -139,11 +139,11 @@
   
   <div class="welcome overlay" id="welcome">
     <h2>Welcome to Hickory Springs Farm</h2>
-    <p>A 16-acre family-owned dog & cat kennel in the rolling hills of northern Chester County. Boarding, daycare, grooming & training since 1962.</p>
+    <p>A 16-acre family-owned dog & cat kennel in the rolling hills of northern Chester County. Boarding, daycare, grooming & training since 1962. Meet the animals!</p>
     <button id="enter">Enter the Farm →</button>
   </div>
   
-  <div class="footer-note overlay">Drag to orbit · Scroll to zoom · 3D experience</div>
+  <div class="footer-note overlay">Drag to orbit · Scroll to zoom · Click animals & hotspots</div>
 
   <script type="importmap">
   {
@@ -197,12 +197,12 @@
     scene.add(ground);
 
     // Grass patches
-    for (let i = 0; i < 40; i++) {
+    for (let i = 0; i < 50; i++) {
       const grass = new THREE.Mesh(
         new THREE.CylinderGeometry(0.15, 0.15, 1.2 + Math.random() * 0.8, 5),
         new THREE.MeshLambertMaterial({ color: 0x3d6b32 })
       );
-      grass.position.set((Math.random() - 0.5) * 80, 0.6, (Math.random() - 0.5) * 80);
+      grass.position.set((Math.random() - 0.5) * 90, 0.6, (Math.random() - 0.5) * 90);
       grass.castShadow = true;
       scene.add(grass);
     }
@@ -227,7 +227,7 @@
       group.position.set(x, 0, z);
       scene.add(group);
     }
-    [[-18, -12], [15, -18], [-22, 8], [20, 10], [-8, 22], [12, 20], [-30, -5], [28, -8]].forEach(([x, z]) => createTree(x, z));
+    [[-18, -12], [15, -18], [-22, 8], [20, 10], [-8, 22], [12, 20], [-30, -5], [28, -8], [0, -25], [25, 15]].forEach(([x, z]) => createTree(x, z));
 
     // Barn
     const barnGroup = new THREE.Group();
@@ -247,7 +247,6 @@
     roof.rotation.y = Math.PI / 4;
     roof.castShadow = true;
     barnGroup.add(roof);
-    // Door
     const door = new THREE.Mesh(
       new THREE.PlaneGeometry(2.5, 3.5),
       new THREE.MeshLambertMaterial({ color: 0x3d2817 })
@@ -257,7 +256,7 @@
     barnGroup.position.set(-5, 0, -4);
     scene.add(barnGroup);
 
-    // Kennel runs (simple boxes)
+    // Kennel runs
     for (let i = 0; i < 6; i++) {
       const run = new THREE.Mesh(
         new THREE.BoxGeometry(3, 2.2, 4),
@@ -268,7 +267,132 @@
       scene.add(run);
     }
 
-    // Hotspots (glowing spheres)
+    // === 3D Animals ===
+    function createDog(x, z, color = 0xc4a574) {
+      const group = new THREE.Group();
+      // Body
+      const body = new THREE.Mesh(
+        new THREE.BoxGeometry(1.6, 0.8, 2.4),
+        new THREE.MeshLambertMaterial({ color })
+      );
+      body.position.y = 1.2;
+      body.castShadow = true;
+      group.add(body);
+      // Head
+      const head = new THREE.Mesh(
+        new THREE.BoxGeometry(0.9, 0.8, 1.0),
+        new THREE.MeshLambertMaterial({ color })
+      );
+      head.position.set(0, 1.6, 1.4);
+      head.castShadow = true;
+      group.add(head);
+      // Snout
+      const snout = new THREE.Mesh(
+        new THREE.BoxGeometry(0.5, 0.4, 0.6),
+        new THREE.MeshLambertMaterial({ color: 0x8b6b4a })
+      );
+      snout.position.set(0, 1.4, 1.9);
+      group.add(snout);
+      // Ears
+      const earL = new THREE.Mesh(
+        new THREE.BoxGeometry(0.2, 0.6, 0.15),
+        new THREE.MeshLambertMaterial({ color })
+      );
+      earL.position.set(-0.4, 2.1, 1.3);
+      group.add(earL);
+      const earR = earL.clone();
+      earR.position.x = 0.4;
+      group.add(earR);
+      // Legs
+      for (let i = 0; i < 4; i++) {
+        const leg = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.15, 0.15, 0.9, 8),
+          new THREE.MeshLambertMaterial({ color })
+        );
+        const lx = (i % 2 === 0 ? -0.5 : 0.5);
+        const lz = (i < 2 ? 0.8 : -0.8);
+        leg.position.set(lx, 0.45, lz);
+        leg.castShadow = true;
+        group.add(leg);
+      }
+      // Tail
+      const tail = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.1, 0.15, 1.0, 6),
+        new THREE.MeshLambertMaterial({ color })
+      );
+      tail.position.set(0, 1.5, -1.4);
+      tail.rotation.x = 0.6;
+      group.add(tail);
+      group.position.set(x, 0, z);
+      group.userData.isAnimal = true;
+      group.userData.type = 'dog';
+      scene.add(group);
+      return group;
+    }
+
+    function createCat(x, z, color = 0x9ca3af) {
+      const group = new THREE.Group();
+      // Body
+      const body = new THREE.Mesh(
+        new THREE.BoxGeometry(1.0, 0.6, 1.6),
+        new THREE.MeshLambertMaterial({ color })
+      );
+      body.position.y = 0.9;
+      body.castShadow = true;
+      group.add(body);
+      // Head
+      const head = new THREE.Mesh(
+        new THREE.SphereGeometry(0.45, 12, 12),
+        new THREE.MeshLambertMaterial({ color })
+      );
+      head.position.set(0, 1.3, 0.9);
+      head.castShadow = true;
+      group.add(head);
+      // Ears
+      const earGeo = new THREE.ConeGeometry(0.15, 0.4, 4);
+      const earMat = new THREE.MeshLambertMaterial({ color });
+      const earL = new THREE.Mesh(earGeo, earMat);
+      earL.position.set(-0.2, 1.7, 0.9);
+      group.add(earL);
+      const earR = earL.clone();
+      earR.position.x = 0.2;
+      group.add(earR);
+      // Legs
+      for (let i = 0; i < 4; i++) {
+        const leg = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.1, 0.1, 0.6, 6),
+          new THREE.MeshLambertMaterial({ color })
+        );
+        const lx = (i % 2 === 0 ? -0.3 : 0.3);
+        const lz = (i < 2 ? 0.5 : -0.5);
+        leg.position.set(lx, 0.3, lz);
+        group.add(leg);
+      }
+      // Tail
+      const tail = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.08, 0.1, 1.2, 6),
+        new THREE.MeshLambertMaterial({ color })
+      );
+      tail.position.set(0, 1.1, -1.0);
+      tail.rotation.x = 1.2;
+      group.add(tail);
+      group.position.set(x, 0, z);
+      group.userData.isAnimal = true;
+      group.userData.type = 'cat';
+      scene.add(group);
+      return group;
+    }
+
+    // Place animals
+    const animals = [];
+    animals.push(createDog(4, 6, 0xc4a574));     // Golden-ish
+    animals.push(createDog(-3, 12, 0x8b5a2b));    // Brown
+    animals.push(createDog(10, 8, 0xffffff));     // White
+    animals.push(createCat(2, 14, 0x6b7280));     // Gray cat
+    animals.push(createCat(-6, 10, 0xf5f5f5));    // White cat
+    animals.push(createCat(14, 4, 0x92400e));     // Orange cat
+
+    // Hotspots
     const hotspots = [
       { name: 'boarding', pos: [8, 3, -6], color: 0xa3e635 },
       { name: 'daycare', pos: [-2, 2.5, 8], color: 0x60a5fa },
@@ -287,31 +411,31 @@
       hotspotMeshes.push(mesh);
     });
 
-    // Content
+    // Content with more details
     const content = {
       boarding: {
         title: 'Boarding',
-        text: 'Indoor-outdoor dog runs (198 sq ft) with climate-controlled indoors. Cats in private runs. Home-style menu. Dogs from $55/night · Cats from $32/night. Owner or manager on site 24/7 with nightly checks.',
+        text: 'Indoor-outdoor dog runs (198 sq ft) with climate-controlled indoors. Cats enjoy private runs. Home-style menu with Annamaet kibble, chicken, rice & broth (or your pet’s own food). Dogs from $55/night · Cats from $32/night. Owner or kennel manager on site 24/7 with nightly checks 8–10 p.m.',
         links: '<a href="https://sysopx786.github.io/hickory-springs-farm-website/boarding.html" target="_blank">Full details</a>'
       },
       daycare: {
         title: 'Doggy Daycare',
-        text: 'Supervised off-leash play in a heated, ventilated indoor area. Grouped by size and temperament. From $20 half day · passes to $25/day.',
+        text: 'Supervised off-leash play in a heated, ventilated indoor area. Dogs grouped by size and temperament. From $20 half day · passes to $25/day. Perfect for social, active dogs.',
         links: '<a href="https://sysopx786.github.io/hickory-springs-farm-website/daycare.html" target="_blank">Full details</a>'
       },
       grooming: {
         title: 'Grooming',
-        text: 'Full-service grooming with HydroSurge® massage bath. Baths from $40 · nails $20. Professional care for your pet.',
+        text: 'Full-service grooming featuring the HydroSurge® massage bath. Baths from $40 · nails $20. Professional care that leaves pets clean, comfortable, and happy.',
         links: '<a href="https://sysopx786.github.io/hickory-springs-farm-website/grooming.html" target="_blank">Full details</a>'
       },
       training: {
         title: 'Training',
-        text: 'Private lessons from $100 with a Certified Professional Dog Trainer. Boarding School programs available.',
+        text: 'Private lessons from $100 with a Certified Professional Dog Trainer. Boarding School programs available. Positive methods tailored to your dog.',
         links: '<a href="https://sysopx786.github.io/hickory-springs-farm-website/training.html" target="_blank">Full details</a>'
       },
       about: {
         title: 'About the Farm',
-        text: 'Family-owned and operated since 1962 on a 16-acre farm in the rolling hills of northern Chester County. Always an owner or kennel manager on site. Vet-referred with immediate reporting of any issues.',
+        text: 'Family-owned and operated since 1962 on a 16-acre farm in the rolling hills of northern Chester County. Always an owner or kennel manager on site. Vet-referred with immediate reporting of any issues. 4.6 stars from 137 Google reviews.',
         links: '<a href="https://sysopx786.github.io/hickory-springs-farm-website/about.html" target="_blank">About page</a> <a href="https://sysopx786.github.io/hickory-springs-farm-website/contact.html" target="_blank">Contact</a>'
       }
     };
@@ -332,15 +456,22 @@
       btn.addEventListener('click', () => showInfo(btn.dataset.topic));
     });
 
-    // Raycaster for hotspot clicks
+    // Raycaster for clicks
     const raycaster = new THREE.Raycaster();
     const mouse = new THREE.Vector2();
     renderer.domElement.addEventListener('click', (e) => {
       mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
       mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
       raycaster.setFromCamera(mouse, camera);
-      const hits = raycaster.intersectObjects(hotspotMeshes);
-      if (hits.length) showInfo(hits[0].object.userData.topic);
+      const hits = raycaster.intersectObjects([...hotspotMeshes, ...animals], true);
+      if (hits.length) {
+        const obj = hits[0].object;
+        if (obj.userData.topic) showInfo(obj.userData.topic);
+        else if (obj.parent && obj.parent.userData.type) {
+          const type = obj.parent.userData.type;
+          showInfo(type === 'dog' ? 'daycare' : 'boarding');
+        }
+      }
     });
 
     document.getElementById('enter').addEventListener('click', () => {
@@ -351,9 +482,14 @@
     function animate() {
       requestAnimationFrame(animate);
       controls.update();
-      // Gentle hotspot pulse
+      // Hotspot pulse
       hotspotMeshes.forEach((m, i) => {
         m.position.y = hotspots[i].pos[1] + Math.sin(Date.now() * 0.003 + i) * 0.15;
+      });
+      // Gentle animal idle animation
+      animals.forEach((a, i) => {
+        a.rotation.y = Math.sin(Date.now() * 0.001 + i) * 0.15;
+        a.position.y = Math.sin(Date.now() * 0.002 + i) * 0.05;
       });
       renderer.render(scene, camera);
     }
