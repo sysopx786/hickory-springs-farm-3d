@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hickory Springs Farm | 3D Experience — Phoenixville, PA</title>
+  <meta name="description" content="Explore Hickory Springs Farm in 3D. Family-owned dog & cat kennel in Phoenixville, PA since 1962. Boarding, daycare, grooming & training on 16 acres.">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { overflow: hidden; font-family: system-ui, -apple-system, sans-serif; background: #1a2a1a; color: #fff; }
+    #canvas-container { position: absolute; inset: 0; }
+    canvas { display: block; width: 100%; height: 100%; }
+    
+    .overlay {
+      position: absolute;
+      z-index: 10;
+      pointer-events: none;
+    }
+    .overlay > * { pointer-events: auto; }
+    
+    header {
+      top: 0; left: 0; right: 0;
+      padding: 16px 24px;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.7), transparent);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    h1 { font-size: 1.4rem; font-weight: 600; letter-spacing: -0.02em; }
+    h1 span { color: #a3e635; }
+    .tag { font-size: 0.85rem; opacity: 0.8; }
+    
+    .info-panel {
+      bottom: 24px; left: 24px; right: 24px;
+      background: rgba(20, 30, 20, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(163, 230, 53, 0.3);
+      border-radius: 16px;
+      padding: 20px 24px;
+      max-width: 480px;
+      display: none;
+    }
+    .info-panel.active { display: block; }
+    .info-panel h2 { color: #a3e635; margin-bottom: 8px; font-size: 1.3rem; }
+    .info-panel p { line-height: 1.5; margin-bottom: 12px; opacity: 0.9; }
+    .info-panel a {
+      display: inline-block;
+      background: #a3e635;
+      color: #1a2a1a;
+      padding: 8px 16px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 600;
+      margin-right: 8px;
+    }
+    
+    .nav {
+      top: 80px; right: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .nav button {
+      background: rgba(20, 30, 20, 0.8);
+      border: 1px solid rgba(163, 230, 53, 0.4);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      text-align: left;
+      transition: all 0.2s;
+    }
+    .nav button:hover, .nav button.active {
+      background: #a3e635;
+      color: #1a2a1a;
+    }
+    
+    .welcome {
+      top: 50%; left: 50%; transform: translate(-50%, -50%);
+      text-align: center;
+      background: rgba(20, 30, 20, 0.9);
+      padding: 32px 40px;
+      border-radius: 20px;
+      border: 1px solid rgba(163, 230, 53, 0.4);
+      max-width: 520px;
+    }
+    .welcome h2 { font-size: 1.8rem; margin-bottom: 12px; }
+    .welcome p { opacity: 0.85; margin-bottom: 20px; line-height: 1.5; }
+    .welcome button {
+      background: #a3e635;
+      color: #1a2a1a;
+      border: none;
+      padding: 12px 28px;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    
+    .footer-note {
+      bottom: 8px; right: 16px;
+      font-size: 0.75rem;
+      opacity: 0.5;
+    }
+    
+    @media (max-width: 640px) {
+      header { flex-direction: column; align-items: flex-start; gap: 4px; }
+      h1 { font-size: 1.1rem; }
+      .nav { top: auto; bottom: 140px; right: 12px; }
+      .info-panel { left: 12px; right: 12px; bottom: 12px; padding: 16px; }
+      .welcome { margin: 0 16px; padding: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="canvas-container"></div>
+  
+  <header class="overlay">
+    <div>
+      <h1>Hickory Springs <span>Farm</span></h1>
+      <div class="tag">Family-owned since 1962 · Phoenixville, PA</div>
+    </div>
+  </header>
+  
+  <div class="nav overlay" id="nav">
+    <button data-topic="boarding">Boarding</button>
+    <button data-topic="daycare">Daycare</button>
+    <button data-topic="grooming">Grooming</button>
+    <button data-topic="training">Training</button>
+    <button data-topic="about">About</button>
+  </div>
+  
+  <div class="info-panel overlay" id="info">
+    <h2 id="info-title">Welcome</h2>
+    <p id="info-text">Explore the farm. Click the buttons or hotspots to learn more.</p>
+    <div id="info-links"></div>
+  </div>
+  
+  <div class="welcome overlay" id="welcome">
+    <h2>Welcome to Hickory Springs Farm</h2>
+    <p>A 16-acre family-owned dog & cat kennel in the rolling hills of northern Chester County. Boarding, daycare, grooming & training since 1962.</p>
+    <button id="enter">Enter the Farm →</button>
+  </div>
+  
+  <div class="footer-note overlay">Drag to orbit · Scroll to zoom · 3D experience</div>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x87ceeb);
+    scene.fog = new THREE.Fog(0x87ceeb, 40, 120);
+
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 200);
+    camera.position.set(25, 15, 25);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    container.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.maxPolarAngle = Math.PI / 2.1;
+    controls.minDistance = 8;
+    controls.maxDistance = 60;
+    controls.target.set(0, 2, 0);
+
+    // Lighting
+    const ambient = new THREE.AmbientLight(0xffffff, 0.6);
+    scene.add(ambient);
+    const sun = new THREE.DirectionalLight(0xfff5e0, 1.2);
+    sun.position.set(30, 40, 20);
+    sun.castShadow = true;
+    sun.shadow.mapSize.width = 2048;
+    sun.shadow.mapSize.height = 2048;
+    scene.add(sun);
+
+    // Ground
+    const groundGeo = new THREE.PlaneGeometry(120, 120);
+    const groundMat = new THREE.MeshLambertMaterial({ color: 0x4a7c3f });
+    const ground = new THREE.Mesh(groundGeo, groundMat);
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    // Grass patches
+    for (let i = 0; i < 40; i++) {
+      const grass = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.15, 0.15, 1.2 + Math.random() * 0.8, 5),
+        new THREE.MeshLambertMaterial({ color: 0x3d6b32 })
+      );
+      grass.position.set((Math.random() - 0.5) * 80, 0.6, (Math.random() - 0.5) * 80);
+      grass.castShadow = true;
+      scene.add(grass);
+    }
+
+    // Trees
+    function createTree(x, z) {
+      const group = new THREE.Group();
+      const trunk = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.3, 0.4, 3, 8),
+        new THREE.MeshLambertMaterial({ color: 0x5c4033 })
+      );
+      trunk.position.y = 1.5;
+      trunk.castShadow = true;
+      group.add(trunk);
+      const leaves = new THREE.Mesh(
+        new THREE.SphereGeometry(2.2, 12, 12),
+        new THREE.MeshLambertMaterial({ color: 0x2d5a27 })
+      );
+      leaves.position.y = 4;
+      leaves.castShadow = true;
+      group.add(leaves);
+      group.position.set(x, 0, z);
+      scene.add(group);
+    }
+    [[-18, -12], [15, -18], [-22, 8], [20, 10], [-8, 22], [12, 20], [-30, -5], [28, -8]].forEach(([x, z]) => createTree(x, z));
+
+    // Barn
+    const barnGroup = new THREE.Group();
+    const barnBody = new THREE.Mesh(
+      new THREE.BoxGeometry(12, 6, 8),
+      new THREE.MeshLambertMaterial({ color: 0x8b4513 })
+    );
+    barnBody.position.y = 3;
+    barnBody.castShadow = true;
+    barnBody.receiveShadow = true;
+    barnGroup.add(barnBody);
+    const roof = new THREE.Mesh(
+      new THREE.ConeGeometry(9, 4, 4),
+      new THREE.MeshLambertMaterial({ color: 0x6b2d0a })
+    );
+    roof.position.y = 7.5;
+    roof.rotation.y = Math.PI / 4;
+    roof.castShadow = true;
+    barnGroup.add(roof);
+    // Door
+    const door = new THREE.Mesh(
+      new THREE.PlaneGeometry(2.5, 3.5),
+      new THREE.MeshLambertMaterial({ color: 0x3d2817 })
+    );
+    door.position.set(0, 1.8, 4.01);
+    barnGroup.add(door);
+    barnGroup.position.set(-5, 0, -4);
+    scene.add(barnGroup);
+
+    // Kennel runs (simple boxes)
+    for (let i = 0; i < 6; i++) {
+      const run = new THREE.Mesh(
+        new THREE.BoxGeometry(3, 2.2, 4),
+        new THREE.MeshLambertMaterial({ color: 0xd4c4a8 })
+      );
+      run.position.set(8 + i * 3.5, 1.1, -6);
+      run.castShadow = true;
+      scene.add(run);
+    }
+
+    // Hotspots (glowing spheres)
+    const hotspots = [
+      { name: 'boarding', pos: [8, 3, -6], color: 0xa3e635 },
+      { name: 'daycare', pos: [-2, 2.5, 8], color: 0x60a5fa },
+      { name: 'grooming', pos: [5, 2, 4], color: 0xf472b6 },
+      { name: 'training', pos: [-10, 2.5, 2], color: 0xfbbf24 },
+    ];
+    const hotspotMeshes = [];
+    hotspots.forEach(h => {
+      const mesh = new THREE.Mesh(
+        new THREE.SphereGeometry(0.6, 16, 16),
+        new THREE.MeshBasicMaterial({ color: h.color })
+      );
+      mesh.position.set(...h.pos);
+      mesh.userData.topic = h.name;
+      scene.add(mesh);
+      hotspotMeshes.push(mesh);
+    });
+
+    // Content
+    const content = {
+      boarding: {
+        title: 'Boarding',
+        text: 'Indoor-outdoor dog runs (198 sq ft) with climate-controlled indoors. Cats in private runs. Home-style menu. Dogs from $55/night · Cats from $32/night. Owner or manager on site 24/7 with nightly checks.',
+        links: '<a href="https://sysopx786.github.io/hickory-springs-farm-website/boarding.html" target="_blank">Full details</a>'
+      },
+      daycare: {
+        title: 'Doggy Daycare',
+        text: 'Supervised off-leash play in a heated, ventilated indoor area. Grouped by size and temperament. From $20 half day · passes to $25/day.',
+        links: '<a href="https://sysopx786.github.io/hickory-springs-farm-website/daycare.html" target="_blank">Full details</a>'
+      },
+      grooming: {
+        title: 'Grooming',
+        text: 'Full-service grooming with HydroSurge® massage bath. Baths from $40 · nails $20. Professional care for your pet.',
+        links: '<a href="https://sysopx786.github.io/hickory-springs-farm-website/grooming.html" target="_blank">Full details</a>'
+      },
+      training: {
+        title: 'Training',
+        text: 'Private lessons from $100 with a Certified Professional Dog Trainer. Boarding School programs available.',
+        links: '<a href="https://sysopx786.github.io/hickory-springs-farm-website/training.html" target="_blank">Full details</a>'
+      },
+      about: {
+        title: 'About the Farm',
+        text: 'Family-owned and operated since 1962 on a 16-acre farm in the rolling hills of northern Chester County. Always an owner or kennel manager on site. Vet-referred with immediate reporting of any issues.',
+        links: '<a href="https://sysopx786.github.io/hickory-springs-farm-website/about.html" target="_blank">About page</a> <a href="https://sysopx786.github.io/hickory-springs-farm-website/contact.html" target="_blank">Contact</a>'
+      }
+    };
+
+    function showInfo(topic) {
+      const data = content[topic];
+      if (!data) return;
+      document.getElementById('info-title').textContent = data.title;
+      document.getElementById('info-text').textContent = data.text;
+      document.getElementById('info-links').innerHTML = data.links;
+      document.getElementById('info').classList.add('active');
+      document.querySelectorAll('.nav button').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.topic === topic);
+      });
+    }
+
+    document.querySelectorAll('.nav button').forEach(btn => {
+      btn.addEventListener('click', () => showInfo(btn.dataset.topic));
+    });
+
+    // Raycaster for hotspot clicks
+    const raycaster = new THREE.Raycaster();
+    const mouse = new THREE.Vector2();
+    renderer.domElement.addEventListener('click', (e) => {
+      mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+      mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(mouse, camera);
+      const hits = raycaster.intersectObjects(hotspotMeshes);
+      if (hits.length) showInfo(hits[0].object.userData.topic);
+    });
+
+    document.getElementById('enter').addEventListener('click', () => {
+      document.getElementById('welcome').style.display = 'none';
+      showInfo('about');
+    });
+
+    function animate() {
+      requestAnimationFrame(animate);
+      controls.update();
+      // Gentle hotspot pulse
+      hotspotMeshes.forEach((m, i) => {
+        m.position.y = hotspots[i].pos[1] + Math.sin(Date.now() * 0.003 + i) * 0.15;
+      });
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>
